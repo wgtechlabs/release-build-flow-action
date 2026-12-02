@@ -292,6 +292,24 @@ run_test "detect_version_files: defaults to cwd" "${result}" "./package.json"
 # Integration: run full sync-version-files.sh with env vars
 # =============================================================================
 
+# Resolve the action default and explicit overrides in a checkout.
+resolve_sync() (
+    cd "${RESOLVE_DIR}"
+    : > output
+    SYNC_VERSION_FILES="$1" GITHUB_OUTPUT=output \
+        bash "${SCRIPT_DIR}/../scripts/resolve-version-file-sync.sh" && cat output
+)
+
+RESOLVE_DIR="${TMPDIR_TEST}/resolve_sync"
+mkdir -p "${RESOLVE_DIR}"
+touch "${RESOLVE_DIR}/Cargo.toml"
+run_test "Sync defaults off without a root package.json" "$(resolve_sync '')" "enabled=false"
+run_test "Explicit true enables sync without a root package.json" "$(resolve_sync true)" "enabled=true"
+
+touch "${RESOLVE_DIR}/package.json"
+run_test "Sync defaults on with a root package.json" "$(resolve_sync '')" "enabled=true"
+run_test "Explicit false disables sync with a root package.json" "$(resolve_sync false)" "enabled=false"
+
 # Integration: SYNC_VERSION_FILES=false skips updates
 INT_DIR="${TMPDIR_TEST}/integration_skip"
 mkdir -p "${INT_DIR}"

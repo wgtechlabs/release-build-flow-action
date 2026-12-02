@@ -210,8 +210,10 @@ jobs:
 
 | Input | Description | Default |
 | --- | --- | --- |
-| `sync-version-files` | Update manifest versions automatically | `true` |
+| `sync-version-files` | Update manifest versions | Enabled when `package.json` exists at the repository root |
 | `version-file-paths` | Comma-separated manifest paths, auto-detected when omitted | `` |
+
+Set `sync-version-files: true` to enable syncing without a root `package.json`, or `sync-version-files: false` to disable it even when one exists.
 
 Supported files: `package.json`, `Cargo.toml`, `pyproject.toml`, `pubspec.yaml`.
 
