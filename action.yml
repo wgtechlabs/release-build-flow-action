@@ -138,9 +138,9 @@ inputs:
   
   # Version File Sync Configuration
   sync-version-files:
-    description: 'Automatically update version in manifest files (package.json, Cargo.toml, pyproject.toml, pubspec.yaml)'
+    description: 'Update manifest versions. Defaults to true when a root package.json exists, otherwise false.'
     required: false
-    default: 'true'
+    default: ''
   
   version-file-paths:
     description: 'Comma-separated paths to manifest files to update (auto-detected if not specified)'
@@ -409,14 +409,21 @@ runs:
         PACKAGES_DATA: ${{ steps.detect-version.outputs.packages-data }}
         PER_PACKAGE_COMMITS: ${{ steps.parse-commits.outputs.per-package-commits }}
     
+    - name: Resolve Version File Sync
+      id: resolve-version-file-sync
+      shell: bash
+      run: bash "${GITHUB_ACTION_PATH}/scripts/resolve-version-file-sync.sh"
+      env:
+        SYNC_VERSION_FILES: ${{ inputs.sync-version-files }}
+
     - name: Sync Version Files
-      if: inputs.sync-version-files == 'true' && inputs.commit-changelog == 'true' && inputs.changelog-enabled == 'true' && steps.detect-version.outputs.version-bump-type != 'none' && inputs.dry-run == 'false'
+      if: steps.resolve-version-file-sync.outputs.enabled == 'true' && inputs.commit-changelog == 'true' && inputs.changelog-enabled == 'true' && steps.detect-version.outputs.version-bump-type != 'none' && inputs.dry-run == 'false'
       shell: bash
       run: |
         bash ${{ github.action_path }}/scripts/sync-version-files.sh
       env:
         VERSION: ${{ steps.detect-version.outputs.version }}
-        SYNC_VERSION_FILES: ${{ inputs.sync-version-files }}
+        SYNC_VERSION_FILES: ${{ steps.resolve-version-file-sync.outputs.enabled }}
         VERSION_FILE_PATHS: ${{ inputs.version-file-paths }}
         MONOREPO: ${{ inputs.monorepo }}
         PACKAGES_DATA: ${{ steps.detect-version.outputs.packages-data }}
@@ -437,7 +444,7 @@ runs:
         WORKSPACE_PACKAGES: ${{ steps.detect-workspace.outputs.packages }}
         WORKSPACE_PACKAGES_FILE: ${{ steps.detect-workspace.outputs.packages-file }}
         COMMIT_CONVENTION: ${{ inputs.commit-convention }}
-        SYNC_VERSION_FILES: ${{ inputs.sync-version-files }}
+        SYNC_VERSION_FILES: ${{ steps.resolve-version-file-sync.outputs.enabled }}
         VERSION_FILE_PATHS: ${{ inputs.version-file-paths }}
     
     - name: Create Tag
