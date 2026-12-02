@@ -577,7 +577,9 @@ Use scoped commits, verify package paths, or provide `scope-package-mapping`.
 
 ### Downstream workflows not triggered
 
-Keep using the built-in `GITHUB_TOKEN`. Its release events do not start other workflows. Move artifact builds into the same workflow before release creation, or use [Build Flow](https://github.com/wgtechlabs/build-flow-action) to coordinate them. Use the action's outputs for later steps in the same workflow.
+Releases created with the built-in `GITHUB_TOKEN` do not start workflows that listen for `on: release`. If you need to keep a separate release-triggered workflow, pass a GitHub App installation token or a personal access token as `github-token` when creating the release.
+
+You can also move artifact builds into the same workflow before release creation, or use [Build Flow](https://github.com/wgtechlabs/build-flow-action) to coordinate them. Use the action's outputs for later steps in the same workflow.
 
 ## License
 
